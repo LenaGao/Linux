@@ -24,6 +24,15 @@ error: Failed dependencies:
         ld-linux-aarch64.so.1()(64bit) is needed by libodbc2-2.3.14-1.2.aarch64
         ld-linux-aarch64.so.1(GLIBC_2.17)(64bit) is needed by libodbc2-2.3.14-1.2.aarch64
 
+库依赖，就是文件结尾 以 so so.1 so.2 这些结尾的文件， 这些文件是动态链接库， 这些文件是由其他软件包提供的， 
+这些.so文件是动态链接库， 没有独立的安装位置， 
+这些文件是由其他软件包提供的， 这些软件包必须先安装， 才能安装当前软件包
+但是这些库文件究竟在什么包里，有专门的查询网站 
+https://rpmfind.net/linux/rpm2html/search.php?query=libapr-1.so.0&submit=Search+...
+
+另外有截图1A_rpmfind.png 
+
+
 # 卸载
 rpm -e httpd 
 
