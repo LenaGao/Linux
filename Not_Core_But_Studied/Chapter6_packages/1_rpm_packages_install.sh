@@ -47,6 +47,7 @@ rpm -ivh libodbc2-2.3.14-1.2.aarch64.rpm                                  # 再�
 # 报错原因：下载的是 aarch64 (ARM) 架构的包，本机是 x86_64，ARM 版的系统库 ld-linux-aarch64.so.1 当然不存在
 #   另外 mysql-connector-odbc 是 i686 (32 位)、fc41 (Fedora 41) 的包，也与本机不匹配
 #   → 下载包时，架构 (x86_64 / aarch64 / i686) 和发行版 (el10 / fc41) 都要与本机一致
+#   查看本机架构和发行版的命令见 1B_check_local_machine.sh
 #
 # 库依赖 (library dependency)：
 #   以 .so、.so.1、.so.2 结尾的文件是动态链接库 (shared library)
@@ -121,7 +122,7 @@ rpm -ql git                                  # -l list：列出 git 包装到系
 rpm -qlp httpd-2.4.63-5.el10.x86_64.rpm      # 查询包文件「计划」安装到哪些位置
 
 
-# 4.4 查询系统文件属于哪个包
+# 4.4 反过来查询系统文件属于哪个包
 # 这个文件必须是包自己生成的，不能是用户自己创建的，否则 rpm 会提示「file /path/to/file is not owned by any package」
 rpm -qf /usr/share/git-core/contrib/diff-highlight   # -f file：反查该文件由哪个包安装
 # git-2.47.3-1.el9_6.x86_64                          # 结果是包全名（不含 .rpm）；该文件属于 git 包，不属于 git-core
@@ -155,7 +156,16 @@ rpm -q --whatprovides 'libapr-1.so.0()(64bit)'   # 反查某个库文件需求�
 # CentOS 8 / RHEL 8 起 dnf 取代 yum，yum 命令实际指向 dnf (见 dnf_over_yum.txt)
 
 # 5.1 准备：确认网络和仓库
-ifconfig                                     # 查看本机 IP，确认网卡已连通
+ifconfig                                     # 查看本机 IP，确认网卡已连通；属于旧的 net-tools 包，新系统可能没装
+ip addr                                      # 新写法：同样查看 IP，RHEL 7 起默认自带
+
+# 配置网卡 (network interface)：课程里 CentOS 6 用的 setup 工具，RHEL 7 起已不再提供
+#   现在由 NetworkManager 统一管理网络，用下面两个命令配置：
+nmtui                                        # 文本菜单界面 (text UI)，用法最接近当年的 setup ====<<<<
+nmcli connection show                        # 命令行 (CLI) 方式：列出所有网络连接 (connection)
+#   RHEL 9 起网卡配置文件不再是 /etc/sysconfig/network-scripts/ifcfg-*，而是 /etc/NetworkManager/system-connections/
+#   WSL 的网络由 Windows 提供，不用在 Linux 里配置网卡
+
 ping -c 4 www.google.com                     # 测试能否访问外网；-c 4 发 4 个包后停止
 ls /etc/yum.repos.d/                         # 软件仓库 (repository) 配置文件所在目录
 # oracle-linux-ol9.repo  uek-ol9.repo  virt-ol9.repo
