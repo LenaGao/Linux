@@ -1,13 +1,13 @@
-# 源码包和rpm包在安装之后的区别，最大的一代就是安装位置
+# 源码包 (source package) 和 rpm 包 (RPM package) 在安装之后的区别，最大的一代就是安装位置 (install location)
 # 真实服务器上，任意软件只可能安装rpm包或者源码包，不可能都安装
 #源码包一般在
 /usr/local/软件名
 
-# 因为安装位置不同，带来服务管理不同
+# 因为安装位置不同，带来服务管理 (service management) 不同
 /etc/rc.d/init.d/http start
 service httpd start 
 
-# 一切可执行文件，归根到底是安照绝对路径加名称启动
+# 一切可执行文件，归根到底是安照绝对路径 (absolute path) 加名称启动
 
 # service 会去默认位置去查找，能找到就能启动
 
@@ -34,8 +34,8 @@ service httpd start
 # Customize	$ vi PREFIX/conf/httpd.conf
 # Test	$ PREFIX/bin/apachectl -k start
 
-# 手动安装是的约定俗成的位置
-# 源代码保存位置
+# 手动安装是的约定俗成 (convention) 的位置
+# 源代码 (source code) 保存位置
 /usr/local/src
 # 软件安装位置
 /usr/local
@@ -68,9 +68,9 @@ cd httpd-2.4.65
 
 # ~/Download/httpd-2.4.65 :  
 # gao@ DESKTOP-C8OKE65  00:40 $ ./configure --help
-# 定义和自选功能选项
-# 检测系统环境是否符合安装要求
-# 把定义好的功能选项和检测系统环境的信息都写入Makefile, 用于后续的编辑
+# 定义和自选功能选项 (feature options)
+# 检测系统环境 (system environment) 是否符合安装要求
+# 把定义好的功能选项和检测系统环境的信息都写入Makefile, 用于后续的编译 (compile)
 
 ./configure --help
 ./configure --prefix=/usr/local/apache2
@@ -123,7 +123,7 @@ sudo dnf install apr-devel apr-util-devel
 
 sudo dnf install pcre-devel
 
-# 建议一次性安装所有常见的编译依赖，以避免反复配置失败：
+# 建议一次性安装所有常见的编译依赖 (build dependencies)，以避免反复配置失败：
 # Red Hat/CentOS/Rocky/AlmaLinux:
 # code
 # Bash
@@ -151,12 +151,12 @@ sudo dnf install pcre-devel
 #     LIBS:             
 #     C preprocessor: gcc -E
 
-make # 调用gcd 编译
+make # 调用 gcc 编译 (compile)
 # gcc: fatal error: cannot read spec file '/usr/lib/rpm/redhat/redhat-hardened-ld': No such file or directory
 #compilation terminated.
 
 # sudo dnf install redhat-rpm-config
-# make clean  截至 make 这一步， 并无写入文件， 这一句可以彻底清除临时文件
+# make clean  截至 make 这一步， 并无写入文件， 这一句可以彻底清除临时文件 (temporary files)
 sudo make install 
 
 sudo /usr/local/apache2/bin/apachectl start
@@ -169,8 +169,8 @@ ifconfig
 input the IP address in any webbrowser
 The figure shows "It works!" （如截屏）
 
-# uninstall
-rm -rf /usr/local/apache2/ # NO any debris, 没有任何垃圾文件
+# 卸载 (uninstall)
+rm -rf /usr/local/apache2/ # 没有任何残留文件 (leftover files)
 
-# 不需要卸载命令
+# 不需要卸载 (uninstall) 命令
 # 对外服务的高频软件建议源码安装，其他低频使用的，包括gcc yum 即可

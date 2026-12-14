@@ -1,4 +1,4 @@
-# 硬件驱动还经常有脚本安装包
+# 硬件驱动 (hardware driver) 还经常有脚本安装包 (script installer)
 
 curl -o webmin-setup-repo.sh https://raw.githubusercontent.com/webmin/webmin/master/webmin-setup-repo.sh
 sudo sh webmin-setup-repo.sh  -y
