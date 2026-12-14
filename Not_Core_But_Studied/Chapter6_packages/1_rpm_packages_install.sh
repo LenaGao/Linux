@@ -7,8 +7,8 @@ Apache 包名和包全名
 包名 httpd
 包全名 httpd-2.4.63-5.el10.x86_64.rpm
 
-安装和升级需要包全名， 并进入正确路径
-卸载搜索使用包名 系统去指定地址去查找 /var/lib/rpm 
+安装和升级需要包全名， 并进入正确路径， 因为未安装，不知道安装位置， 也不知道全部文件名 ，所以需要包全名加路径， 让系统去指定地址去查找 /var/lib/rpm
+卸载和查询搜索使用包名 系统去指定地址去查找 /var/lib/rpm ， 因为已安装，所以包名即可，也不需要路径
 
 #httpd-2.4.63-5.el10.x86_64.html	Apache HTTP Server	CentOS Stream 10 AppStream for x86_64	
 # https://rpmfind.net/linux/rpm2html/search.php?query=httpd&submit=Search+...
