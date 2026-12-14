@@ -131,6 +131,8 @@ rpm -qf /etc/yum.conf                 # -f file：反查该文件由哪个包安
 #                                     # EL8 起 /etc/yum.conf 是指向 dnf/dnf.conf 的符号链接 (symbolic link)，rpm 查的是这个链接本身，所以结果是 yum 而不是 dnf
 
 
+
+
 # 4.5 查询依赖性 (dependency)  # -R = --requires（upcase R）：
 rpm -qR httpd                                    # 已安装的包：用包名，从 /var/lib/rpm 数据库读出
 # 输出示例（节选）：
@@ -155,6 +157,15 @@ rpm -q --whatprovides 'libapr-1.so.0()(64bit)'   # 反查某个库文件需求�
 # 为了解决依赖性问题，出现了 yum 和 dnf：从网络上的软件仓库 (repository) 自动下载并安装依赖
 # CentOS 8 / RHEL 8 起 dnf 取代 yum，yum 命令实际指向 dnf (见 dnf_over_yum.txt)
 
+# yum = Yellowdog Updater, Modified（改良版 Yellowdog 更新器）  ==============================   <<<<<<<<<<<<<<<
+#   来源：Yellow Dog Linux（运行在 PowerPC 苹果电脑上的发行版）的更新工具 YUP (Yellowdog UPdater)，
+#   杜克大学 (Duke University) 改写后称 yum，后来成为 Red Hat 系的标准工具
+
+# dnf = Dandified YUM（「讲究版」yum；dandified 意为打扮讲究的） ==============================   <<<<<<<<<<<<<<<<
+#   来源：yum 的重写版，Fedora 22 起取代 yum，RHEL 8 起成为默认；现在的 yum 命令实际指向 dnf
+
+
+
 # 5.1 准备：确认网络和仓库
 ifconfig                                     # 查看本机 IP，确认网卡已连通；属于旧的 net-tools 包，新系统可能没装
 ip addr                                      # 新写法：同样查看 IP，RHEL 7 起默认自带
@@ -169,10 +180,73 @@ nmcli connection show                        # 命令行 (CLI) 方式：列出�
 ping -c 4 www.google.com                     # 测试能否访问外网；-c 4 发 4 个包后停止
 ls /etc/yum.repos.d/                         # 软件仓库 (repository) 配置文件所在目录
 # oracle-linux-ol9.repo  uek-ol9.repo  virt-ol9.repo
+#   一个 .repo 文件里可以定义多个源，所以文件数 ≠ 源 (repository) 数
+
+# 列出当前 yum 源
+yum repolist                                 # 只列已启用 (enabled) 的源：源 ID (repo id) 和名称 ====<<<<
+yum repolist all                             # 列出全部源，最后一列显示 enabled / disabled
+yum repolist -v                              # 详细信息：每个源的网址 (baseurl)、包数量、对应的 .repo 文件
+cat /etc/yum.repos.d/oracle-linux-ol9.repo   # 查看源的原始配置：[源ID]、baseurl、enabled=1 表示启用
+
+
+# 默认 yum 源：能联网 vs 不能联网
+#   课程 (CentOS 6)：
+#     能联网   → CentOS-Base.repo，默认启用 base / updates / extras 三个网络源
+#     不能联网 → CentOS-Media.repo，光盘源 (local media repository)，默认 enabled=0； ( =0 就是不生效)
+#                挂载光盘、改成 enabled=1，并把 CentOS-Base.repo 改名为 .bak 停用网络源
+#   .repo 文件里不写 enabled 这一行时，默认 enabled=1，即该源生效 (yum 和 dnf 都如此) === 本视频中旧没有这个词
+#   选项名是 enabled（带 d），写成 enable 不会被识别，相当于没写，源仍然生效
+
+#   现在 (RHEL 8/9、Oracle Linux 9)：
+#     能联网   → 系统源拆成两个：BaseOS (系统核心包) + AppStream (应用和多版本软件)
+#                Oracle Linux 9 对应 ol9_baseos_latest、ol9_appstream，外加 ol9_UEKR7 (Oracle 自己的内核 UEK)
+#                RHEL 需要注册订阅 (subscription) 才能用官方源；Oracle Linux、Rocky、AlmaLinux 免费直接用
+#     不能联网 → 不再自带 Media.repo，要自己写一个光盘源文件，同样分 BaseOS 和 AppStream 两段 ====<<<<
+
+#   CentOS 的接班人 (successor)：
+#     CentOS 8 原定支持到 2029 年，Red Hat 2020 年宣布提前到 2021-12-31 停止维护 (EOL, end of life)
+#     CentOS 7 也已于 2024-06-30 停止维护
+
+#     之后 CentOS 只剩 CentOS Stream：它是 RHEL 的上游 (upstream) 测试版，更新快，一般不用于1生产环境 (production)
+#     生产环境里接替 CentOS 的，主要是以下免费的 RHEL 兼容发行版 (RHEL-compatible distribution)：
+
+#       Rocky Linux   CentOS 创始人 Gregory Kurtzer 发起，目标与 RHEL 完全一致，目前用得最多之一 ====<<<<
+#       AlmaLinux     CloudLinux 公司发起，社区基金会管理，与 Rocky 并列最常用 ====<<<<
+#       Oracle Linux  Oracle 维护，免费，可选 RHEL 原版内核或 Oracle 自己的 UEK 内核（本课程用的就是它）
+#       RHEL 本身     付费订阅；个人开发者订阅 (Developer Subscription) 免费，最多 16 台
+#     国内另有国产替代 (信创) 路线：openEuler (华为)、Anolis OS 龙蜥 (阿里)、OpenCloudOS (腾讯)、银河麒麟
+#     这些都用 RPM 包和 dnf，本章的 rpm / yum / dnf 命令全部通用
+
+sudo mkdir -p /mnt/cdrom                                   # 光盘挂载点 (mount point)
+sudo mount /dev/cdrom /mnt/cdrom                           # 虚拟机里挂载光驱中的安装 ISO
+# sudo mount -o loop OracleLinux-R9-U6-x86_64-dvd.iso /mnt/cdrom   # 或直接挂载 ISO 文件 (loop 设备)
+sudo tee /etc/yum.repos.d/local-media.repo <<'EOF'        # 新建光盘源配置文件，内容写到 EOF 为止
+[local-baseos]
+name=Local DVD - BaseOS
+baseurl=file:///mnt/cdrom/BaseOS
+enabled=1
+gpgcheck=0
+
+[local-appstream]
+name=Local DVD - AppStream
+baseurl=file:///mnt/cdrom/AppStream
+enabled=1
+gpgcheck=0
+EOF
+
+sudo dnf --disablerepo='*' --enablerepo='local-*' install httpd   # 临时只用光盘源安装，不必像课程那样改名停用网络源
+
+#   gpgcheck=0 跳过签名校验，仅用于离线练习；正式环境写 gpgcheck=1 并指定 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-oracle
 
 # 5.2 查询
 yum list                                     # 列出仓库中所有可用 (available) 和已安装的包
 yum search httpd                             # 按关键词搜索 (search) 与 Apache 相关的包
+
+# rpm 管理的包明确区分包名和包全名，安装时必须用包全名；
+# yum / dnf 则不区分，安装时只要用包名即可 =================================== <<<<<<<<<<<<<
+# yum 很智能，直接会到网络yum源 下载和查询
+
+
 
 # 5.3 安装、升级、卸载：用包名，依赖自动处理
 sudo dnf install gcc -y                      # 安装 gcc 及其依赖，-y 自动确认；约 1 分钟
