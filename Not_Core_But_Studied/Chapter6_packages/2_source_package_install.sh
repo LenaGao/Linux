@@ -130,7 +130,7 @@ make
 # 重新安装 (install) 之前，先安装依赖包 (dependency packages)
 
 
-# Step 6  安装                  <<<<<<<<<<<<<<<<<  ============ 到这一步装完了
+# Step 6  编译安装                  <<<<<<<<<<<<<<<<<  ============ 到这一步装完了
 make intall 
 
 
@@ -164,6 +164,8 @@ serverice httpd stop # 停止rpm 安装的apache2
 rm -rf /usr/local/apache2/ 
 
 
+
+# 附录， rpm 的替代者 dnf 安装依赖包 (dependency packages)
 sudo dnf install apr-devel apr-util-devel
 
 # checking for chosen layout... Apache
