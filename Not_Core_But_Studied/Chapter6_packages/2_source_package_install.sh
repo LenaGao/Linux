@@ -54,17 +54,27 @@ service httpd start
 # 软件安装位置
 /usr/local
 
+如何确认安装报错“
+安装过程停止
+并 出现error no waning 的提升，单独出现不一定是报错
 
+# 源码包的安装过程 =====
 # ZG install process 
+
+# Step 1 下载                  <<<<<<<<<<<<<<<<<  ============
 cd ~/Download
 wget https://dlcdn.apache.org/httpd/httpd-2.4.65.tar.gz
 
+# Step 2  解压                 <<<<<<<<<<<<<<<<<  ============
 tar -zxvf  httpd-2.4.65.tar.gz 
-du -sh httpd-2.4.65
+du -sh httpd-2.4.65  # 看目录有多大
 #49M     httpd-2.4.65
+
+# Step 3  进入解压目录                 <<<<<<<<<<<<<<<<<  ============
 cd httpd-2.4.65
 # ls
-# focus 2 Import FILE: INSTALL README, 一个是安装说明，一个是使用说明 <<<============
+# focus 2 Important files (注意看这两个文件，都是大写): 
+# INSTALL 和 README, 一个是安装说明，一个是使用说明  <<<<<<<<<<<<<<<<<  ============
 
 #  cat INSTALL 
 #   APACHE INSTALLATION OVERVIEW
@@ -86,15 +96,73 @@ cd httpd-2.4.65
 # 检测系统环境 (system environment) 是否符合安装要求
 # 把定义好的功能选项和检测系统环境的信息都写入Makefile, 用于后续的编译 (compile)
 
-./configure --help
-./configure --prefix=/usr/local/apache2
+# Step 4  软件配置，检查，和安装选项                 <<<<<<<<<<<<<<<<<  ============
+
+# 1 定义需要的功能选项和安装位置
+# 2 检查系统环境是否符合安装要求
+# 3 把定义好的功能选项和检测系统环境的信息都写入Makefile 文件, 用于后续的编译 (compile)
+# 后续的 make 和make install 都是根据 Makefile 文件来执行的
+
+# 不真正执行，查看一下
+./configure --help      # 查看支持的编译功能和安装位置选项， 这个不是真正执行
+
+# 真正执行
+./configure --prefix=/usr/local/apache2  # 安装位置一定要指定，否则默认安装到 /usr/local 目录下，和源码包安装的其他软件混在一起，容易检查
+
+# 这一步执行成功的话，就会生成 Makefile 文件，
+# 后续的 make 和make install 都是根据 Makefile 文件来执行的
+
+# 执行中的部分输出：
 # checking host system type... x86_64-pc-linux-gnu
 # checking target system type... x86_64-pc-linux-gnu
 # configure: 
 # configure: Configuring Apache Portable Runtime library...
 # configure: 
 # checking for APR... no
-# configure: error: APR not found.  Please read the documentation.
+# configure: error: APR not found.  Please read the documentation. ============ 
+
+# Step 5  编译                 <<<<<<<<<<<<<<<<<  ============
+make 
+
+# 如果到这一步报错，说明系统环境不符合安装要求，需要安装依赖包 (dependency packages)
+# 但一直到这一步，还没有写入任何文件，make 只是编译 (compile) ，没有安装 (install)
+# 只需要 make clean 就可以清除临时文件 (temporary files)，
+# 重新安装 (install) 之前，先安装依赖包 (dependency packages)
+
+
+# Step 6  安装                  <<<<<<<<<<<<<<<<<  ============ 到这一步装完了
+make intall 
+
+
+启动方法 and 测试 (test) 
+# 启动命令在 INSTALL 文件中有说明，直接执行即可
+
+prefix/bin/apachectl start
+
+Here (prefix=/usr/local/apache2)
+
+/usr/local/apache2/bin/apachectl start
+
+
+如果启动失败且显示80端口被占用，那就是rpm安装的apache2占用了80端口，
+
+# 先停止rpm安装的apache2，
+serverice httpd stop # 停止rpm 安装的apache2
+# 再启动源码包安装的apache2
+/usr/local/apache2/bin/apachectl start # 启动源码包安装的apache2
+
+在生产服务器上只可能安装一个，不可能安装两个 Apache
+建议
+如果对外提高服务，源码包安装的apache2经过编译，效率更高，建议卸载rpm安装的apache2
+如果不对外提供服务，自己用，用rpm 包安装更加简单
+
+
+
+# 卸载 ========================================
+# 直接删除源码包安装的apache2目录即可，没有任何残留文件 (leftover files) ======
+
+rm -rf /usr/local/apache2/ 
+
 
 sudo dnf install apr-devel apr-util-devel
 
