@@ -1,7 +1,20 @@
-# 源码包 (source package) 和 rpm 包 (RPM package) 在安装之后的区别，最大的一代就是安装位置 (install location)
+# 源码包 (source package) 和 rpm 包 (RPM package) 
+在安装之前的区别，# 主要是概念上的区别
+源码包是开源的
+安装源码包需要编译 (compile) 和安装 (install)，各种安装配置更加自由，因为可以直接修改代码
+安装更慢，更容易报错
+运行效率更高
+
+rpm 包是经过编译的，不能再看到源代码，报错容易解决，主要只有依赖性的区别
+
+# 源码包 (source package) 和 rpm 包 (RPM package) 
+在安装之后的区别，# 最大的一代就是安装位置 (install location)
+源码包安装在人为手工指定的位置
+
 # 真实服务器上，任意软件只可能安装rpm包或者源码包，不可能都安装
+
 #源码包一般在
-/usr/local/软件名
+/usr/local/软件名 # ========== <<<<<<<<<<<<<<<
 
 # 因为安装位置不同，带来服务管理 (service management) 不同
 /etc/rc.d/init.d/http start
@@ -11,8 +24,8 @@ service httpd start
 
 # service 会去默认位置去查找，能找到就能启动
 
-# 源码包安装的包不能用 service 管理
-
+# 源码包安装的服务不能被服务管理命令管理，因为没有安装到系统默认位置，源码包安装的服务只能用绝对路径管理
+# 源码包安装的包不能用 service 管理     ============== <<<<
 /usr/local/apacha2/bin/apachectl start 
 
 # 源码包只能用绝对路径管理
@@ -37,6 +50,7 @@ service httpd start
 # 手动安装是的约定俗成 (convention) 的位置
 # 源代码 (source code) 保存位置
 /usr/local/src
+
 # 软件安装位置
 /usr/local
 
