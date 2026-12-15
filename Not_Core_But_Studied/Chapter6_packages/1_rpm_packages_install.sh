@@ -217,26 +217,7 @@ cat /etc/yum.repos.d/oracle-linux-ol9.repo   # 查看源的原始配置：[源ID
 #     国内另有国产替代 (信创) 路线：openEuler (华为)、Anolis OS 龙蜥 (阿里)、OpenCloudOS (腾讯)、银河麒麟
 #     这些都用 RPM 包和 dnf，本章的 rpm / yum / dnf 命令全部通用
 
-sudo mkdir -p /mnt/cdrom                                   # 光盘挂载点 (mount point)
-sudo mount /dev/cdrom /mnt/cdrom                           # 虚拟机里挂载光驱中的安装 ISO
-# sudo mount -o loop OracleLinux-R9-U6-x86_64-dvd.iso /mnt/cdrom   # 或直接挂载 ISO 文件 (loop 设备)
-sudo tee /etc/yum.repos.d/local-media.repo <<'EOF'        # 新建光盘源配置文件，内容写到 EOF 为止
-[local-baseos]
-name=Local DVD - BaseOS
-baseurl=file:///mnt/cdrom/BaseOS
-enabled=1
-gpgcheck=0
-
-[local-appstream]
-name=Local DVD - AppStream
-baseurl=file:///mnt/cdrom/AppStream
-enabled=1
-gpgcheck=0
-EOF
-
-sudo dnf --disablerepo='*' --enablerepo='local-*' install httpd   # 临时只用光盘源安装，不必像课程那样改名停用网络源
-
-#   gpgcheck=0 跳过签名校验，仅用于离线练习；正式环境写 gpgcheck=1 并指定 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-oracle
+#   光盘 yum 源的完整配置步骤见 5.5
 
 # 5.2 查询
 yum list                                     # 列出仓库中所有可用 (available) 和已安装的包
@@ -251,9 +232,92 @@ yum search httpd                             # 按关键词搜索 (search) 与 A
 # 5.3 安装、升级、卸载：用包名，依赖自动处理
 sudo dnf install gcc -y                      # 安装 gcc 及其依赖，-y 自动确认；约 1 分钟
 sudo dnf -y update httpd                     # 只升级 httpd；约 1 分钟
-sudo dnf -y update                           # 升级整个系统 (all packages)；服务器上强烈不建议，可能影响正在运行的服务
+sudo dnf -y update       # XXXXXX !!!        # 升级整个系统 (all packages)；服务器上强烈不建议，可能影响正在运行的服务
 sudo dnf remove httpd                        # 卸载 (uninstall)；会连同依赖 httpd 的包一起卸载，执行前先看清列表
 
-# 5.4 软件组 (group)
+# 服务器建议
+1）最小化安装
+2）只安装必要的软件包
+3）只升级必要的软件包，不全局升级
+4）减少卸载，尤其避免yum 卸载
+
+# 5.4 软件组 (group)， 比单独安装一个一个软件方便的多
 yum grouplist                                # 列出所有可用软件组
-sudo yum groupinstall "Development Tools"    # 按组名一次安装一组软件，组名含空格要加引号
+sudo yum groupinstall "Development Tools"    # 按组名一次安装一组软件，组名含空格要加  “引号”
+sudo yum groupremove "Development Tools"     # 按组名一次卸载一组软件，组名含空格要加  “引号”
+
+
+
+
+# 5.5 光盘 yum 源配置 (local media repository)：服务器不能联网时，用安装光盘 (ISO) 作为 yum 源
+#   原理：安装光盘里本身就有全部 RPM 包和仓库索引 (repodata)，挂载后把 baseurl 指向挂载目录即可
+#   课程 (CentOS 6) 与现在 (RHEL 9 / Oracle Linux 9) 的区别：
+#     CentOS 6   系统自带 CentOS-Media.repo，只需改 baseurl 和 enabled=1；光盘根目录就是一个源
+#     EL 8/9     没有自带的光盘源文件，要自己写；光盘里分 BaseOS 和 AppStream 两个源，两段都要写 ====<<<<
+
+
+# 第 1 步：挂载光盘 (mount)
+
+#   虚拟机：先在虚拟机设置里把光驱 (CD/DVD) 连接到安装 ISO，并勾选「已连接」
+lsblk                                        # 确认光驱设备存在，一般名为 sr0，类型 (TYPE) 为 rom
+sudo mkdir -p /mnt/cdrom                     # 新建挂载点 (mount point)  ==== 空目录才可以作为挂载点
+sudo mount /dev/cdrom /mnt/cdrom             # /dev/cdrom 是指向 /dev/sr0 的链接；提示 read-only 属正常，光盘只读
+# sudo mount -o loop /path/to/OracleLinux-R9-U6-x86_64-dvd.iso /mnt/cdrom   # 没有光驱 (如 WSL) 时，直接挂载 ISO 文件
+
+
+ls /mnt/cdrom                                # 应看到 BaseOS、AppStream 两个目录 ====<<<<
+ls /mnt/cdrom/BaseOS                         # 每个目录下有 Packages (RPM 包) 和 repodata (仓库索引)
+
+
+# 第 2 步：停用网络源 (disable network repositories)，避免 yum 联网失败后报错、拖慢速度
+
+#   方法 A（课程做法）：把网络源的 .repo 文件改名；yum 只读取以 .repo 结尾的文件，改名后即失效
+cd /etc/yum.repos.d/                         # 进入源配置目录
+sudo mv oracle-linux-ol9.repo oracle-linux-ol9.repo.bak   # 改名停用；其他网络源文件同理
+#   方法 B（现在推荐）：不改文件名，用 dnf 命令把指定的源设为 enabled=0
+sudo dnf config-manager --set-disabled ol9_baseos_latest ol9_appstream ol9_UEKR7   # 源 ID 用 yum repolist all 查；该命令来自 dnf-plugins-core 包
+#   方法 C（最省事）：什么都不改，只在安装时临时指定源，见第 5 步
+
+# 第 3 步：编写光盘源配置文件
+
+#   [源ID]     方括号里是源 ID，自己起名，不能与已有源重复
+#   name       源的说明文字
+#   baseurl    源的地址；本地目录用 file:// 开头，再接绝对路径，所以是三个斜杠
+#   enabled    1 = 启用，0 = 停用；不写时默认为 1
+#   gpgcheck   1 = 安装前校验包的签名 (signature)，确认包来自官方、未被篡改
+#   gpgkey     校验签名用的公钥 (public key)，系统已自带在 /etc/pki/rpm-gpg/
+sudo tee /etc/yum.repos.d/local-media.repo <<'EOF'   # tee 以 root 权限写文件；EOF 之间的内容作为文件内容保存
+[local-baseos]
+name=Local DVD - BaseOS
+baseurl=file:///mnt/cdrom/BaseOS                            # ============ <<<< 真实路径 file  第三个/ 才是 root  “file://” 表明来自文件
+enabled=1                                                   # 必须 = 1 ，表示打开，才能生效
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-oracle
+
+[local-appstream]
+name=Local DVD - AppStream
+baseurl=file:///mnt/cdrom/AppStream
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-oracle
+EOF
+ls /etc/pki/rpm-gpg/                         # 确认公钥文件名；Rocky / Alma / RHEL 的文件名不同，按实际修改 gpgkey
+
+# 第 4 步：清理缓存 (cache) 并验证
+sudo dnf clean all                           # 清掉旧的网络源缓存，避免读到过期的索引
+sudo dnf makecache                           # 读取光盘源的 repodata，生成新缓存
+dnf repolist                                 # 应只列出 local-baseos 和 local-appstream ====<<<<
+
+# 第 5 步：安装测试
+sudo dnf install -y httpd                    # 依赖会自动从光盘源补齐
+sudo dnf --disablerepo='*' --enablerepo='local-*' install -y httpd   # 方法 C：跳过第 2 步，只对这一次安装临时只用光盘源
+
+# 第 6 步（可选）：开机自动挂载，否则重启后 /mnt/cdrom 为空，光盘源失效
+echo '/dev/cdrom  /mnt/cdrom  iso9660  ro,nofail  0 0' | sudo tee -a /etc/fstab   # 追加到开机挂载表 (fstab)；nofail = 光盘不在时也能正常开机
+sudo mount -a                                # 按 fstab 重新挂载一遍，检查这一行有没有写错
+
+# 恢复网络源：服务器能联网后
+sudo mv /etc/yum.repos.d/oracle-linux-ol9.repo.bak /etc/yum.repos.d/oracle-linux-ol9.repo   # 方法 A 的恢复：改回 .repo
+sudo dnf config-manager --set-enabled ol9_baseos_latest ol9_appstream ol9_UEKR7            # 方法 B 的恢复
+sudo dnf config-manager --set-disabled local-baseos local-appstream                       # 停用光盘源，以后从网络安装最新版本
+#   光盘里的包停留在 ISO 发布时的版本，没有之后的安全更新；能联网时应以网络源为主 ====  <<<
