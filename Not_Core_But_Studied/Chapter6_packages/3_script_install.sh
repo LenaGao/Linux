@@ -45,7 +45,7 @@ sudo /usr/lib/systemd/systemd-sysv-install enable webmin
 #   缺什么依赖要自己逐个找来装，这就是令人头痛的依赖性问题。
 #
 # 源码包安装如果不报错，反而比较简单，通常只需三步：
-#   1) ./configure     # 编译前准备：检查编译环境和依赖，生成 Makefile
-#   2) make            # 编译：按 Makefile 把源码编译成二进制文件
-#   3) make install    # 编译安装：把编译结果复制到安装目录
+#   1) ./configure     # 编译前准备：检查编译环境和依赖, 生成 Makefile
+#   2) make            # 编译：                        按 Makefile 把源码编译成二进制文件
+#   3) make install    # 编译安装：                    把编译结果复制到安装目录
 #   报错时多半是缺少依赖库或编译器，同样需要自己补装。
