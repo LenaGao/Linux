@@ -1,47 +1,75 @@
-# home direcotry
+# 1. 用户相关的目录 (directories)
+
+# 1.1 普通用户的家目录 home directory
 /home/user_name/
-# default permission 700
+# CentOS/RHEL default   permission 700 --课程环境；由 /etc/login.defs 的 UMASK 077 决定
+# Ubuntu 21.04+ default permission 750（/etc/login.defs 的 HOME_MODE 0750）
 
+ls -ld /home/lena                      # 本机 Ubuntu 24.04 实测
+drwxr-x--- 41 lena lena 4096 Dec 19 21:23 /home/lena
+
+# 1.2 超级用户的家目录
 /root
-# default permission 550
+# default permission 550（CentOS/RHEL：dr-xr-x---）
 
-# mail 
+# Ubuntu default permission 是 700
+sudo ls -ld /root                      # -d 只看 /root 本身的权限，其实不加 sudo 也能看
+# drwx------ 5 root root 4096 Dec 19 00:44 /root
+
+
+# 1.3 把普通用户改成超级用户
+# windows 是把该用户加入管理员组
+# Linux 是把该用户的UID 改成管理员的UID = 0
+# 其家目录不变，权限变成root的权限
+
+# 注： linux 就是通过提示符说明当前用户是普通用户还是超级用户：$ vs #  ===<<<<<<<<
+
+# 1.4 mail
 /var/spool/mail/user_name/
 
-# skel file 创建新用户的模版位置，可在此添加文件，则新用户自动copy此文件
+# 1.5 skel file 创建新用户的模版位置，可在此添加文件，则新用户自动copy此文件
 /etc/skel
 
-# 两个添加新用户的默认设置
+
+# 2. 两个添加新用户的默认设置
+
+# 2.1 useradd 命令的默认值
 /etc/default/useradd
 # Inactive=-1
 # Expire=
 # SHELL=/bin/bash
 # SKEL=/etc/skel
 # CREATE_MAIL_SPOOL=yes
+
+# 2.2 用户密码等的默认值
 /etc/login.defs
 # PASS_MAX_DAYS=99999, 180
 # PASS_WARN_AGE=7
 # ENCRYPT_METHOD SHA512
 
 
+# 3. 用户管理命令
+
+# 3.1 useradd 添加用户
 useradd user_name
 
-passwd  user_name 
+# 3.2 passwd 设置密码
+passwd  user_name
 # -S check information
 # -l lock user + !! two !!
 # -u unlock user + remove the two !!
 # --stdin accept the string from pipe
 
-# reference  
+# reference
 # ~Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter11_shell_programming/9_for_loop/8_add_user_batch.sh
 
-# 修改已存在用户
+# 3.3 usermod 修改已存在用户
 # change user information, such as -G, -u, -c, -L, -U
-usermod 
+usermod
 # -L add !, one !
 # -U remove the "!"
 
-# 修改用户状态
+# 3.4 chage 修改用户状态
 chage
 # -d 密码的最后一次修改时间
 # -M 密码有效期
@@ -50,12 +78,13 @@ chage  -d 0 lamp
 # 这个用户的修改日期归0
 # 一登录就要修改密码
 
-usrdel -r user_name 
+# 3.5 userdel 删除用户
+userdel -r user_name
 # -r 同时删除家目录， 一般情况下必须
 
 # 实际上就是修改或者删除6个文件
- 
-# modify 4 files 
+
+# modify 4 files
 /etc/passwd
 /etc/shadow
 /etc/group
@@ -65,13 +94,15 @@ usrdel -r user_name
 /var/spool/mail/user_name
 /home/user_name
 
-# 查询uid  gid
+# 3.6 id 查询uid  gid
 id user_name
 
 
-# 切换用户身份, switch user
+# 4. 切换用户身份, switch user
+
+# 4.1 su
 su user_name
-su - root 
+su - root
 # - , 更重要
 # - 连带环境一起切换, 一般需要
 
@@ -79,5 +110,5 @@ su - root -c "useradd bao"
 # -c 只执行一条命令， 类似sudo
 
 
-# 切换成root暂时执行一条命令
+# 4.2 sudo 切换成root暂时执行一条命令
 sudo
