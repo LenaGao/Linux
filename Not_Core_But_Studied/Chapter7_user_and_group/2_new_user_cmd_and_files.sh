@@ -33,7 +33,17 @@ sudo ls -ld /root                      # -d 只看 /root 本身的权限，其�
 
 # 2. 两个添加新用户的默认设置
 
-# 2.1 useradd 命令的默认值
+# 2.1 添加用户只会自动生成几个隐藏文件(以 . 开头的文件)
+# 这些文件都是从 /etc/skel 复制到新用户家目录的
+ls -A /etc/skel                        # -A 显示隐藏文件（不含 . 和 ..），本机 Ubuntu 24.04 实测
+# .bash_logout  .bashrc  .profile
+
+# .bash_logout    退出登录 (logout) 时执行
+# .bashrc         每次打开交互式 bash 时执行：别名 (alias)、提示符等
+# .profile        Ubuntu：登录 (login) 时执行，设置 PATH 等环境变量
+# .bash_profile   CentOS/RHEL 课程环境用它代替 .profile，作用相同
+
+# 2.2 useradd 命令的默认值
 /etc/default/useradd
 # Inactive=-1
 # Expire=
@@ -41,11 +51,12 @@ sudo ls -ld /root                      # -d 只看 /root 本身的权限，其�
 # SKEL=/etc/skel
 # CREATE_MAIL_SPOOL=yes
 
-# 2.2 用户密码等的默认值
+# 2.3 用户密码等的默认值
 /etc/login.defs
 # PASS_MAX_DAYS=99999, 180
 # PASS_WARN_AGE=7
 # ENCRYPT_METHOD SHA512
+
 
 
 # 3. 用户管理命令
