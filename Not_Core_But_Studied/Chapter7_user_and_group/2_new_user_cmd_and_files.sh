@@ -64,6 +64,28 @@ ls -A /etc/skel                        # -A 显示隐藏文件（不含 . 和 ..
 # 3.1 useradd 添加用户
 useradd user_name
 
+useradd zhen
+useradd 到底做了啥
+
+CentOS（课程环境）：
+1）在4个用户管理文件中添加了相应的行
+2）添加了该用户的家目录 /home/zhen
+3) 添加了用户邮箱 /var/spool/mail/zhen
+
+Ubuntu（本机）：
+1）在4个用户管理文件中添加了相应的行       # 与 CentOS 相同
+2）不添加家目录 /home/zhen                 # 要建家目录需写 useradd -m zhen
+3）不添加用户邮箱 /var/spool/mail/zhen     # Ubuntu 默认不创建
+
+为什么不同：两个默认设置不一样
+- 家目录：看 /etc/login.defs 里的 CREATE_HOME
+    CentOS 有 CREATE_HOME yes          → 建家目录
+    Ubuntu 没有这一行                   → 不建
+- 用户邮箱：看 /etc/default/useradd 里的 CREATE_MAIL_SPOOL
+    CentOS 有 CREATE_MAIL_SPOOL=yes     → 建邮箱
+    Ubuntu 没有这一行                   → 不建
+
+
 # 3.2 passwd 设置密码
 passwd  user_name
 # -S check information
