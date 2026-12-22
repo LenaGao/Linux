@@ -64,9 +64,11 @@ ls -A /etc/skel                        # -A 显示隐藏文件（不含 . 和 ..
 # 3.1 useradd 添加用户
 useradd user_name
 
-useradd zhen
-useradd 到底做了啥
+# sudo useradd zhen # 注意非root 用户不能直接加用户
+sudo useradd -m zhen # 注意非root 用户不能直接加用户, Ubuntu 需要加 -m
 
+
+# useradd 到底做了啥
 CentOS（课程环境）：
 1）在4个用户管理文件中添加了相应的行
 2）添加了该用户的家目录 /home/zhen
@@ -77,13 +79,47 @@ Ubuntu（本机）：
 2）不添加家目录 /home/zhen                 # 要建家目录需写 useradd -m zhen
 3）不添加用户邮箱 /var/spool/mail/zhen     # Ubuntu 默认不创建
 
-为什么不同：两个默认设置不一样
-- 家目录：看 /etc/login.defs 里的 CREATE_HOME
-    CentOS 有 CREATE_HOME yes          → 建家目录
-    Ubuntu 没有这一行                   → 不建
-- 用户邮箱：看 /etc/default/useradd 里的 CREATE_MAIL_SPOOL
-    CentOS 有 CREATE_MAIL_SPOOL=yes     → 建邮箱
-    Ubuntu 没有这一行                   → 不建
+# 为什么不同：两个默认设置不一样
+# - 家目录：看 /etc/login.defs 里的 CREATE_HOME
+#     CentOS 有 CREATE_HOME yes          → 建家目录
+#     Ubuntu 没有这一行                   → 不建
+# - 用户邮箱：看 /etc/default/useradd 里的 CREATE_MAIL_SPOOL
+#     CentOS 有 CREATE_MAIL_SPOOL=yes     → 建邮箱
+#     Ubuntu 没有这一行                   → 不建
+
+grep zhen /etc/passwd
+zhen:x:1006:1006::/home/zhen:/bin/sh
+
+sudo grep zhen /etc/shadow
+zhen:!:20809:0:99999:7:::
+
+grep zhen /etc/group
+zhen:x:1006:
+
+sudo grep zhen /etc/gshadow
+zhen:!::
+
+sudo useradd -m zhen # 注意非root 用户不能直接加用户, Ubuntu 需要加 -m
+# 报错 useradd: user 'zhen' already exists
+# 原因：前面 sudo useradd zhen 已经建好了用户 zhen（只是没有家目录），useradd 不能重复添加同名用户，-m 也就没机会执行
+# 解决（二选一）：
+sudo userdel zhen         # 方法一：先删掉用户 zhen（它没有家目录，不用加 -r）
+sudo useradd -m zhen      #         再带 -m 重新添加，这次会建 /home/zhen
+sudo mkhomedir_helper zhen  # 方法二：保留现有用户 zhen，只给它补建家目录（从 /etc/skel 复制初始文件，属主设为 zhen）
+
+ll -d /home/zhen          # 确认家目录已存在，属主为 zhen
+drwxr-x--- 2 zhen zhen 4.0K Dec 21 23:56 /home/zhen
+
+# 补建用户邮箱（Ubuntu 的 useradd 默认不建，-m 也不管邮箱）
+# 邮箱就是一个以用户名命名的空文件；Ubuntu 中 /var/spool/mail 是指向 /var/mail 的链接，两个路径是同一个目录
+sudo touch /var/mail/zhen          # 建空文件 zhen，作为该用户的邮箱
+sudo chown zhen:mail /var/mail/zhen  # 属主设为 zhen，属组设为 mail（邮件程序靠 mail 组写入）
+sudo chmod 660 /var/mail/zhen      # 只有 zhen 和 mail 组可读写，其他人不能看
+
+ll /var/spool/mail/zhen            # 确认：应显示 -rw-rw---- zhen mail，与 CentOS 上 useradd 建的一样
+-rw-rw---- 1 zhen mail 0 Dec 21 23:58 /var/spool/mail/zhen
+
+
 
 
 # 3.2 passwd 设置密码
