@@ -123,20 +123,42 @@ ll /var/spool/mail/zhen            # 确认：应显示 -rw-rw---- zhen mail，�
 
 
 # 3.2 passwd 设置密码
+
+# 3.2.1 超级用户修改其他人的密码
 passwd  user_name
 # -S check information
 # -l lock user + !! two !!
 # -u unlock user + remove the two !!
 # --stdin accept the string from pipe
 
+sudo passwd -S lena  # 查看 lena 的密码状态及密码期限设置
+# lena  P  2026-07-23  0  99999  7  -1
+
+# 输出列：用户名 状态 最近改密日 最小间隔 最长有效期 到期提醒天数 过期后失效天数
+# P：密码字段中有可用的密码哈希；
+# CentOS 版本显示 PS，表示密码已设置
+# 2026-07-23：密码最近一次修改日期，对应 /etc/shadow 第 3 字段
+# 0：修改密码后至少等待 0 天才能再次修改，对应 /etc/shadow 第 4 字段
+# 99999：密码最长有效期为 99999 天，对应 /etc/shadow 第 5 字段
+# 7：密码到期前 7 天开始提醒，对应 /etc/shadow 第 6 字段
+# -1：密码到期后不额外等待就禁用账号；对应 /etc/shadow 第 7 字段，-1 表示不设置失效期限
+# /etc/shadow 每行按冒号分隔：第 2 字段存密码哈希或锁定标记，后续第 3–7 字段存上述日期和期限
+
+# passwd -S 将这些 shadow 字段整理成可读摘要；P/PS 状态依据第 2 字段判断，不显示密码哈希
+
+
 # reference
 # ~Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter11_shell_programming/9_for_loop/8_add_user_batch.sh
+
+# 3.2.2 普通用户修改自己的密码
+passwd  # 注意不加用户名，只能改自己的密码
 
 # 3.3 usermod 修改已存在用户
 # change user information, such as -G, -u, -c, -L, -U
 usermod
 # -L add !, one !
 # -U remove the "!"
+
 
 # 3.4 chage 修改用户状态
 chage
@@ -146,6 +168,8 @@ chage
 chage  -d 0 lamp
 # 这个用户的修改日期归0
 # 一登录就要修改密码
+
+
 
 # 3.5 userdel 删除用户
 userdel -r user_name
@@ -167,7 +191,11 @@ userdel -r user_name
 id user_name
 
 
+
 # 4. 切换用户身份, switch user
+
+# 4.0 
+whoami # check who is the current user
 
 # 4.1 su
 su user_name
