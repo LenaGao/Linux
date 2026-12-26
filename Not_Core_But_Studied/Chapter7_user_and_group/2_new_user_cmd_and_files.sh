@@ -186,9 +186,9 @@ chage  -d 0 lamp
 
 # 3.5 userdel 删除用户
 userdel -r user_name
-# -r 同时删除家目录， 一般情况下必须
+# -r 同时删除家目录， 绝大多少情况下必须
 
-# 实际上就是修改或者删除6个文件
+# 实际上就是修改4个文件并删除2个文件
 
 # modify 4 files
 /etc/passwd
@@ -200,8 +200,11 @@ userdel -r user_name
 /var/spool/mail/user_name
 /home/user_name
 
-# 3.6 id 查询uid  gid
+
+
+# 3.6 id 查询 用户的 uid 和 gid， 包括附加组 === 这是一个很好的功能
 id user_name
+id lena
 
 
 
@@ -210,14 +213,28 @@ id user_name
 # 4.0 
 whoami # check who is the current user
 
-# 4.1 su
+# 4.1 su 
+# CentOS 通常在安装时设置 root 密码，root 账号未锁定且密码可用时可执行 su - root，并输入 root 密码
+# su 是否允许还受 PAM 等系统策略影响；普通用户自己的密码和 sudo 权限本身不能代替 root 密码
+
 su user_name
 su - root
-# - , 更重要
-# - 连带环境一起切换, 一般需要
+
+# Ubuntu 默认通常锁定 root 账号，因此即使当前用户能用 sudo，也不能直接用 su 输入自己的密码切换
+# su: Authentication failure
+
+# su 要求输入 root 账号的密码；认证失败表示密码不正确，或 root 账号被锁定/未设置可用密码
+
+# 有 sudo 权限时可用 
+sudo -i     # 进入 root 登录 shell；
+# 若要启用 root 密码登录，需用 sudo passwd root 设置密码
+# - 连带操作环境一起切换, 一般需要, 重要
+
+exit # 退出当前用户
+
 
 su - root -c "useradd bao"
-# -c 只执行一条命令， 类似sudo
+# -c 只执行一条命令， 类似sudo， 并不切换用户身份
 
 
 # 4.2 sudo 切换成root暂时执行一条命令
