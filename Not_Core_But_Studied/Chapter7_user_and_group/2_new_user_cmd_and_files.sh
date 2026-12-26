@@ -127,9 +127,10 @@ ll /var/spool/mail/zhen            # 确认：应显示 -rw-rw---- zhen mail，�
 # 3.2.1 超级用户修改其他人的密码
 passwd  user_name
 # -S check information
-# -l lock user + !! two !!
+# -l   lock user + 本质上就是添加了2个 !!
 # -u unlock user + remove the two !!
-# --stdin accept the string from pipe
+# -l -u 是小写
+# --stdin accept the string from pipe ，不再需要用户手工输入，主要用于shell 编程时候批量添加用户的时候
 
 sudo passwd -S lena  # 查看 lena 的密码状态及密码期限设置
 # lena  P  2026-07-23  0  99999  7  -1
@@ -154,9 +155,10 @@ sudo passwd -S lena  # 查看 lena 的密码状态及密码期限设置
 passwd  # 注意不加用户名，只能改自己的密码
 
 # 3.3 usermod 修改已存在用户
-# change user information, such as -G, -u, -c, -L, -U
+# change user information, such as -G, -u, -c, 
+# -L, -U  这里是大写
 usermod
-# -L add !, one !
+# -L add !, one ! ， 一个！
 # -U remove the "!"
 
 
@@ -164,10 +166,21 @@ usermod
 chage
 # -d 密码的最后一次修改时间
 # -M 密码有效期
+sudo chage lena
+
+# Changing the aging information for lena
+# Enter the new value, or press ENTER for the default
+#         Minimum Password Age [0]: 
+#         Maximum Password Age [99999]: 
+#         Last Password Change (YYYY-MM-DD) [2026-07-23]: 
+#         Password Expiration Warning [7]: 
+#         Password Inactive [-1]: 
+#         Account Expiration Date (YYYY-MM-DD) [-1]: 
 
 chage  -d 0 lamp
 # 这个用户的修改日期归0
-# 一登录就要修改密码
+# 一旦登录就要修改密码
+# 这在用户管理的时候很有用，也保证了系统安全
 
 
 
