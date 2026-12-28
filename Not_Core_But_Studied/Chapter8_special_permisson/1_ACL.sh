@@ -42,16 +42,16 @@ sudo vim  /etc/fstab
 # 该文件极其重要！ 小心修改
 
 # 2.4.2
-# -a 表示按 /etc/fstab 挂载可自动挂载的条目；-o 用于指定挂载选项
+# -a 表示按 /etc/fstab 挂载可自动挂载的条目；-o 用于传入挂载操作或挂载选项
 sudo mount -a                                  # 读取 /etc/fstab 并挂载尚未挂载的条目
-sudo mount -o remount /                        # 重新挂载根分区并应用该挂载点的选项
+sudo mount -o remount /                        # 简单重新挂载根分区；此处没有额外指定 ro、noexec 等选项
 sudo mount -o remount,noexec /home             # 重新挂载 /home，并启用 noexec 选项
 
 # 修改 /etc/fstab 后先验证配置，再按文件中的配置挂载尚未挂载的文件系统
 sudo findmnt --verify --verbose  # 检查 /etc/fstab 的配置
 sudo mount -a                   # 读取 /etc/fstab 并挂载可自动挂载的条目
-# 如果修改的是根分区 (/) 的挂载选项，用 remount 立即应用；这不会让配置变成临时配置
-sudo mount -o remount /         # 重新挂载根分区并应用其 fstab 挂载选项
+# 如果只想重新挂载根分区，使用 remount 加挂载点即可；命令本身不添加新的挂载选项
+sudo mount -o remount /         # 对当前已挂载的根分区执行重新挂载
 
 cd cd Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_permisson/
 touch myfile.txt
