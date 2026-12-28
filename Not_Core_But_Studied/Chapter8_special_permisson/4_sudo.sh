@@ -28,6 +28,7 @@ lena  ALL=(ALL)       ALL
 sc  ALL=/sbin/shutdown -r now   
 # 服务器只准重启不准关机
 
+
 sudo -l
 
 man 5 sudoers/
