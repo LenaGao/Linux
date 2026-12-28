@@ -1,3 +1,4 @@
+# Section 8.1.1
 # 1 What are ACLs (Access Control Lists)?
 # 1.1 ACL 为文件和目录设置细粒度访问权限；
 # 核心是学习Windows， 给每个文件夹和文件分配权限 ======= <<<<
@@ -55,6 +56,9 @@ sudo mount -o remount /         # 对当前已挂载的根分区执行重新挂�
 
 cd cd Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_permisson/
 touch myfile.txt
+
+
+# Section 8.1.2
 
 # 1. getfacl: Viewing ACLs
 getfacl myfile.txt
