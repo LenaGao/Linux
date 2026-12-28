@@ -23,9 +23,14 @@ root  ALL=(ALL)       ALL
 
 # 其实root 不要赋予，这里是示例。
 # 比如赋予 uid: zhen 
-lena  ALL=(ALL)       ALL
+lena  ALL=(ALL)       ALL                   
+# 第一个 ALL 是主机范围；
+# 第二个(ALL) 是可选的 Runas 规范，表示可切换到任意目标用户； 可以没有
+# 末尾 ALL 表示任意命令
 
-sc  ALL=/sbin/shutdown -r now   
+sc  ALL=/sbin/shutdown -r now                
+# 省略 (Runas) 规范时默认以 root 身份运行；
+# 命令范围仅限这条 shutdown 命令
 # 服务器只准重启不准关机
 
 
