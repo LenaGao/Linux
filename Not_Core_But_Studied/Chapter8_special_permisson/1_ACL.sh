@@ -25,19 +25,33 @@ sudo dumpe2fs  -h /dev/sdd
 # user_xattr acl  支持
 
 # 2.3
-# 重新挂载(remount)根分区(/) 并加入acl 权限
+# 重新挂载(remount)  根分区 (/) ， 并加入acl 权限
 mount -o remount,acl /
 # -o 选项，支持特殊挂载选项
 
 # 挂载U盘，挂载光盘都是这个命令
 
-# 2.4 自动挂载配置文件
-# 必须修改  /etc/fstab 永久生效, 
+# 2.4 
+# 系统的自动挂载配置文件
+# /etc/fstab  
+# 必须修改 /etc/fstab， 各项挂载及其选项才能永久生效, 
+sudo vim  /etc/fstab
+
+# 2.4.1
 # 修改配置文件之后需要重启或者重新挂载
 # 该文件极其重要！ 小心修改
 
-sudo vim  /etc/fstab 
-mount -o remount /
+# 2.4.2
+# -a 表示按 /etc/fstab 挂载可自动挂载的条目；-o 用于指定挂载选项
+sudo mount -a                                  # 读取 /etc/fstab 并挂载尚未挂载的条目
+sudo mount -o remount /                        # 重新挂载根分区并应用该挂载点的选项
+sudo mount -o remount,noexec /home             # 重新挂载 /home，并启用 noexec 选项
+
+# 修改 /etc/fstab 后先验证配置，再按文件中的配置挂载尚未挂载的文件系统
+sudo findmnt --verify --verbose  # 检查 /etc/fstab 的配置
+sudo mount -a                   # 读取 /etc/fstab 并挂载可自动挂载的条目
+# 如果修改的是根分区 (/) 的挂载选项，用 remount 立即应用；这不会让配置变成临时配置
+sudo mount -o remount /         # 重新挂载根分区并应用其 fstab 挂载选项
 
 cd cd Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_permisson/
 touch myfile.txt
