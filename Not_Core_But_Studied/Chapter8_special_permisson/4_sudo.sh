@@ -15,6 +15,7 @@ sudo cat /etc/sudoers
 root  ALL=(ALL)       ALL
 %wheel  ALL=(ALL)       ALL # wheel group
 # 1st ALL (or 本机IP地址) computer belong to this organization
+# 对单独一台服务器，写ALL 和本机IP 没区别
 # 2nd ALL as root
 # 3rd ALL cmd
 
@@ -23,6 +24,11 @@ root  ALL=(ALL)       ALL
 # 其实root 不要赋予，这里是示例。
 # 比如赋予 uid: zhen 
 lena  ALL=(ALL)       ALL
+
+sc  ALL=/sbin/shutdown -r now   
+# 服务器只准重启不准关机
+
+sudo -l
 
 man 5 sudoers/
 
