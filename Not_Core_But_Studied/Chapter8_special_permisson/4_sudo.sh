@@ -42,7 +42,7 @@ whereis shutdown
 visudo # visudo:  just == vim /etc/sudoers: Permission denied
 
 gao ALL=/sbin/shutdown -r now
-sc  192.168.0.156=/usr/bin/vim # very Dangerour!  不要赋予这样的工具 管理员权限 =================
+sc  192.168.0.156=/usr/bin/vim # very Dangerour!  不要赋予这样的"工具"管理员权限 =================
 # IP 被管理的IP， 本地IP， 本服务器IP
 
 
