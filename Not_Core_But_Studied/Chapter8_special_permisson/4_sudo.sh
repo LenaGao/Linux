@@ -1,8 +1,15 @@
+# 前面讲的特殊权限都是对文件/目录的权限
+
 # root 把只能有超级用户执行的命令赋予普通用户执行
 
-sudo 的操作对象是系统命令
+sudo  
+# 的操作对象是系统命令 ===========<<<
+# 原来只有超级用户执行的某些命令赋予普通用户执行的操作对象是系统命令 ===========<<<
+# 不能把root 的密码给普通用户， 所以授予普通用户一些权限
 
-cat /etc/sudoers
+# 前一个命令就是修改下一个文件，本质上完全相同
+sudo visudo  
+sudo cat /etc/sudoers
 
 ## Allows people in group wheel to run all commands
 root  ALL=(ALL)       ALL
@@ -10,6 +17,12 @@ root  ALL=(ALL)       ALL
 # 1st ALL (or 本机IP地址) computer belong to this organization
 # 2nd ALL as root
 # 3rd ALL cmd
+
+% 代表某一组，而不是某个用户
+
+# 其实root 不要赋予，这里是示例。
+# 比如赋予 uid: zhen 
+lena  ALL=(ALL)       ALL
 
 man 5 sudoers/
 
