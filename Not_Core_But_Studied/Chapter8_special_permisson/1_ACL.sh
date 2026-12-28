@@ -1,35 +1,39 @@
-# What are ACLs (Access Control Lists)?
-# ACL 为文件和目录设置细粒度访问权限；
+# 1 What are ACLs (Access Control Lists)?
+# 1.1 ACL 为文件和目录设置细粒度访问权限；
 # 核心是学习Windows， 给每个文件夹和文件分配权限 ======= <<<<
 
-# 而在 Windows 中，可以针对单个用户或用户组分别授予读取、写入、修改等权限。
+# 1.2 在 Windows 中，可以针对单个用户或用户组分别授予读取、写入、修改等权限。
 
 
 
 # 要想适用ACL 权限， 先决条件是分区的acl权限有没有开启
-# 查看分区是不是支持acl权限
-
+# 查看分区是不是支持acl权限 === 默认都是开启的
+# 2.1 先看看有哪些分区 
 df -h
 
-
-df . # 该路径所属的文件系统（也就是分区）
+df . # 该路径所属的文件系统（也就是分区）， 本命令就是家目录所在的分区
 # Filesystem      1K-blocks    Used Available Use% Mounted on
 # /dev/sdd       1055762868 3555600 998503796   1% /
 
 stat .
 stat -f .
 
-
-# dumpe2fs  -h /dev/sda1
-sudo dumpe2fs  -h /dev/sdd
-# Default mount options:    user_xattr acl
+# 2.2
+# dumpe2fs  -h /dev/sda1 ====================== <<<<<<<< 查询分区表的详细信息
+sudo dumpe2fs  -h /dev/sdd 
+# Default mount options:    user_xattr acl ===== <<<<
 # user_xattr acl  支持
 
+# 2.3
 # 重新挂载根分区并加入acl 权限
 mount -o remount,acl /
+# -o 选项，支持特殊挂载选项
+
+# 挂载U盘，挂载光盘都是这个命令
 
 # 该文件极其重要！ 小心修改
 # 必须修改  /etc/fstab 永久生效, 修改配置文件之后需要重启或者重新挂载
+
 sudo vim  /etc/fstab 
 mount -o remount /
 
