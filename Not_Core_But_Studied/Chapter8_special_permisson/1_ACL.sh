@@ -25,14 +25,16 @@ sudo dumpe2fs  -h /dev/sdd
 # user_xattr acl  支持
 
 # 2.3
-# 重新挂载根分区并加入acl 权限
+# 重新挂载(remount)根分区(/) 并加入acl 权限
 mount -o remount,acl /
 # -o 选项，支持特殊挂载选项
 
 # 挂载U盘，挂载光盘都是这个命令
 
+# 2.4 自动挂载配置文件
+# 必须修改  /etc/fstab 永久生效, 
+# 修改配置文件之后需要重启或者重新挂载
 # 该文件极其重要！ 小心修改
-# 必须修改  /etc/fstab 永久生效, 修改配置文件之后需要重启或者重新挂载
 
 sudo vim  /etc/fstab 
 mount -o remount /
