@@ -33,7 +33,6 @@ sc  ALL=/sbin/shutdown -r now
 # 命令范围仅限这条 shutdown 命令
 # 服务器只准重启不准关机
 
-
 sudo -l
 
 man 5 sudoers/
@@ -43,8 +42,8 @@ whereis shutdown
 visudo # visudo:  just == vim /etc/sudoers: Permission denied
 
 gao ALL=/sbin/shutdown -r now
-sc  192.168.0.156=/usr/bin/vim # very Dangerour!  不要赋予这样的工具 管理员权限
-# IP 被管理的IP
+sc  192.168.0.156=/usr/bin/vim # very Dangerour!  不要赋予这样的工具 管理员权限 =================
+# IP 被管理的IP， 本地IP， 本服务器IP
 
 
 # sudo 的时候，原用户的各种配置均无法使用
