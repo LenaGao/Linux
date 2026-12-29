@@ -71,10 +71,10 @@ other::r--
 
 
 # 2. setfacl: set ACLs
-# set a specific entry
+# 2.1 Set a specific entry
 setfacl -m g:marketing:r-x /projects/collaboration/
 
-# Remove a specific entry 
+# 2.2 Remove a specific entry
 setfacl -x u:bob /projects/collaboration/
 
 setfacl -m u:zhen:r-x myfile.txt
@@ -84,7 +84,7 @@ ll .
 # -rw-r--r--  1 gao gao 1158 Nov 24 21:46 1_ACL.sh
 # -rw-rwxr--+ 1 gao gao    0 Nov 24 21:21 myfile.txt
 
-# 注意上一行的 "+"     myfile.txt
+# 2.3 注意上一行的末尾 "+"     myfile.txt  + 表明除了常规权限之外，还有acl权限
 getfacl  myfile.txt
 # file: myfile.txt
 # owner: gao
@@ -118,14 +118,14 @@ group:group2:r-x
 mask::rwx 
 other::r--
 
-# mask 最大有效权限
+# 2.4 mask 最大有效权限
 # 赋予用户的权限必须和mask 相与才是真正授予权限
 # 通常mask 给予最大权限，比如上面是rwx
 
 cd ~/Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_permisson
 mkdir project
 
-# set Mask permission, m mask
+# 2.5 set Mask permission, m mask
 # -m 添加acl 权限
 setfacl -m u:st:rx ./project/
 # 对于 st 这个用户，赋予这个目录的读和执行(rw)的权限
@@ -140,20 +140,20 @@ group::r-x
 mask::r-x
 other::r-x
 
-# 删除权限
+# 2.6 删除权限
 setfacl -b file # del all permission of this file
 
-# 直接设定权限 -x
+# 2.7 直接设定权限 -x
 setfacl -x g:group2:rx ./project
 setfacl -x u:gggg2/rwx ./project
 
-# 递归ACL 权限
+# 2.8 递归ACL 权限
 #给父目录设置ACL权限是，所有子文件和子目录自动用相同权限
 # -R
 setfacl -m g:group2:rwx -R ./project/
 # -R must be this position
 
-# 递归对一切已有文件和文件夹有效但对新产生的文件不知道
+# 2.9 递归对一切已有文件和文件夹有效但对新产生的文件不知道
 # 所以设立默认ACL 权限，对一切新旧文件均有效
 # d,  可以于 -R 联合使用
 
