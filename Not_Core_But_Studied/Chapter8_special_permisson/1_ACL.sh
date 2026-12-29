@@ -104,7 +104,9 @@ ll
 -rw-r--r--  1 gao gao 1534 Nov 24 21:51 1_ACL.sh
 -rw-rwxr--+ 1 gao gao    0 Nov 24 21:21 myfile.txt
 
+# sudo apt install acl
 getfacl myfile.txt
+# getfacl AGENTS.md
 
 # file: myfile.txt
 # owner: gao
@@ -122,9 +124,13 @@ other::r--
 
 cd ~/Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_permisson
 mkdir project
+
 # set Mask permission, m mask
-setfacl -m m:rx ./project/
-getfacl  ./project/
+# -m 添加acl 权限
+setfacl -m u:st:rx ./project/
+# 对于 st 这个用户，赋予这个目录的读和执行(rw)的权限
+
+# setfacl  ./project/
 
 # file: project/
 # owner: gao
@@ -156,6 +162,6 @@ gao@ DESKTOP-C8OKE65  21:18 $ ll
 total 12
 -rw-r--r--  1 gao gao 2709 Nov 25 22:04 1_ACL.sh
 -rw-r--r--  1 gao gao  587 Nov 25 21:12 3_sudo.sh
--rw-rwxr--+ 1 gao gao    0 Nov 24 21:21 myfile.txt
-drwxr-xr-x+ 2 gao gao 4096 Nov 25 21:17 project
+-rw-rwxr--+ 1 gao gao    0 Nov 24 21:21 myfile.txt # ==== << 注意末尾的加号，说明除了普通权限之外，拥有了acl 权限
+drwxr-xr-x+ 2 gao gao 4096 Nov 25 21:17 project    # ==== << 注意末尾的加号，说明除了普通权限之外，拥有了acl 权限
 # + ACL permission
