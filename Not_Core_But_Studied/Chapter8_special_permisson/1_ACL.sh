@@ -143,6 +143,7 @@ other::r-x
 # 删除权限
 setfacl -b file # del all permission of this file
 
+# 直接设定权限 -x
 setfacl -x g:group2:rx ./project
 setfacl -x u:gggg2/rwx ./project
 
