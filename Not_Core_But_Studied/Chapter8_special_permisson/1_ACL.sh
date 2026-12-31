@@ -1,4 +1,4 @@
-# Section 8.1.1
+# Section 8.1.1 =======================================================================
 # 1 What are ACLs (Access Control Lists)?
 # 1.1 ACL 为文件和目录设置细粒度访问权限；
 # 核心是学习Windows， 给每个文件夹和文件分配权限 ======= <<<<
@@ -58,7 +58,7 @@ cd cd Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_p
 touch myfile.txt
 
 
-# Section 8.1.2
+# Section 8.1.2 =======================================================================
 
 # 1. getfacl: Viewing ACLs
 getfacl myfile.txt
@@ -118,14 +118,7 @@ group:group2:r-x
 mask::rwx 
 other::r--
 
-# 2.4 mask 最大有效权限
-# 赋予用户的权限必须和mask 相与才是真正授予权限
-# 通常mask 给予最大权限，比如上面是rwx
-
-cd ~/Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_permisson
-mkdir project
-
-# 2.5 set Mask permission, m mask
+# 2.5 set Mask permission, 
 # -m 添加acl 权限
 setfacl -m u:st:rx ./project/
 # 对于 st 这个用户，赋予这个目录的读和执行(rw)的权限
@@ -159,6 +152,21 @@ setfacl -m g:group2:rwx -R ./project/
 
 setfacl -m d:u:gggg33:rw  file
 
+# Section 8.1.3 =======================================================================
+# 2.4 mask权限，也就是最大有效权限
+# 赋予用户的权限必须和mask 相与才是真正授予权限
+# 通常mask 给予最大权限，比如上面是rwx
+
+setfacl -m m:rx ./project 
+# 后一个 m 是 mask
+# 这一个mask 权限最高也不包含w，
+
+# 故分区下授予用户w权限也无效，用户和组都无法写入
+# 但所有者还是有w权限，这个mask 权限只是对非所有者的安全保护机制。而所有者不能写显然不合理
+
+cd ~/Code/Linux_and_Cluster_for_Omics/Linux_Code_LampBrother/Chapter8_special_permisson
+mkdir project
+
 gao@ DESKTOP-C8OKE65  21:18 $ ll
 total 12
 -rw-r--r--  1 gao gao 2709 Nov 25 22:04 1_ACL.sh
@@ -166,3 +174,5 @@ total 12
 -rw-rwxr--+ 1 gao gao    0 Nov 24 21:21 myfile.txt # ==== << 注意末尾的加号，说明除了普通权限之外，拥有了acl 权限
 drwxr-xr-x+ 2 gao gao 4096 Nov 25 21:17 project    # ==== << 注意末尾的加号，说明除了普通权限之外，拥有了acl 权限
 # + ACL permission
+
+
